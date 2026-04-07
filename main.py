@@ -11,34 +11,34 @@ matplotlib.use("MacOSX")
 
 #_______________________________________________________________________________
 
-N_NODES        = 9
-RANDOM_SEED    = 42
-EDGE_DENSITY   = 0.55
-ANIM_INTERVAL  = 820
-ANIM_REPEAT    = False
+N_NODES = 9
+RANDOM_SEED = 42
+EDGE_DENSITY = 0.55
+ANIM_INTERVAL = 820
+ANIM_REPEAT = False
 
 #_______________________________________________________________________________
 
-DPI         = 110
-SCREEN_W    = 12.8
-SCREEN_H    = 7.8
+DPI = 110
+SCREEN_W = 12.8
+SCREEN_H = 7.8
 
 #_______________________________________________________________________________
 
 C = {
-    "bg"       : "#0F1117",
-    "panel"    : "#161B27",
+    "bg" : "#0F1117",
+    "panel" : "#161B27",
     "node_off" : "#2E3550",
-    "node_on"  : "#3B82F6",
+    "node_on" : "#3B82F6",
     "node_cur" : "#F43F5E",
     "edge_off" : "#2A3048",
-    "edge_on"  : "#3B82F6",
+    "edge_on" : "#3B82F6",
     "edge_rej" : "#F43F5E",
-    "edge_cand": "#FBBF24",
-    "text"     : "#E2E8F0",
-    "title"    : "#93C5FD",
-    "sub"      : "#64748B",
-    "lbl"      : "#94A3B8",
+    "edge_cand" : "#FBBF24",
+    "text" : "#E2E8F0",
+    "title" : "#93C5FD",
+    "sub" : "#64748B",
+    "lbl" : "#94A3B8",
 }
 
 #_______________________________________________________________________________
@@ -101,11 +101,11 @@ def get_positions(n):
 #_______________________________________________________________________________
 
 def prim(adj, n, start=0):
-    visited   = {start}
-    heap      = [(w, start, v) for v, w in adj[start]]
+    visited = {start}
+    heap = [(w, start, v) for v, w in adj[start]]
     heapq.heapify(heap)
     mst_edges = []
-    steps     = [{"mst": [], "visited": {start}, "current": None}]
+    steps = [{"mst": [], "visited": {start}, "current": None}]
 
     while heap and len(visited) < n:
         w, u, v = heapq.heappop(heap)
@@ -130,7 +130,7 @@ def prim(adj, n, start=0):
 class UnionFind:
     def __init__(self, n):
         self.parent = list(range(n))
-        self.rank   = [0] * n
+        self.rank = [0] * n
 
     def find(self, x):
         if self.parent[x] != x:
@@ -151,27 +151,27 @@ class UnionFind:
 
 def kruskal(edges, n):
     sorted_edges = sorted(edges, key=lambda e: e[2])
-    uf           = UnionFind(n)
-    mst_edges    = []
-    rejected     = []
-    steps        = [{"mst": [], "rejected": [], "current": None}]
+    uf = UnionFind(n)
+    mst_edges = []
+    rejected = []
+    steps = [{"mst": [], "rejected": [], "current": None}]
 
     for u, v, w in sorted_edges:
         if uf.union(u, v):
             mst_edges.append((u, v, w))
             steps.append({
-                "mst"     : list(mst_edges),
-                "rejected": list(rejected),
+                "mst" : list(mst_edges),
+                "rejected" : list(rejected),
                 "current" : (u, v, w),
-                "action"  : "added",
+                "action" : "added",
             })
         else:
             rejected.append((u, v, w))
             steps.append({
-                "mst"     : list(mst_edges),
-                "rejected": list(rejected),
+                "mst" : list(mst_edges),
+                "rejected" : list(rejected),
                 "current" : (u, v, w),
-                "action"  : "rejected",
+                "action" : "rejected",
             })
 
     steps.append({"mst": list(mst_edges), "rejected": list(rejected), "current": None})
@@ -187,9 +187,9 @@ def draw_state(ax, G, pos, edges_list,
                title="", subtitle="",
                node_size=500, title_fs=12, sub_fs=8):
 
-    mst_set      = set(map(frozenset, mst_set      or []))
+    mst_set = set(map(frozenset, mst_set      or []))
     rejected_set = set(map(frozenset, rejected_set or []))
-    visited      = visited or set()
+    visited = visited or set()
 
     ax.set_facecolor(C["panel"])
     for sp in ax.spines.values():
@@ -273,55 +273,55 @@ def make_animation(G, pos, edges_list, steps, algo_name,
 
     def draw_frame(i):
         ax.cla()
-        step    = steps[i]
+        step = steps[i]
         current = step.get("current")
-        mst     = step.get("mst", [])
-        rej     = step.get("rejected", [])
+        mst = step.get("mst", [])
+        rej = step.get("rejected", [])
         visited = step.get("visited", {nd for e in mst for nd in e[:2]})
 
         is_final = (i == n_steps - 1)
 
         if is_final:
-            title    = f"✓  {algo_name} complete — MST total cost = {total}"
+            title = f"✓  {algo_name} complete — MST total cost = {total}"
             subtitle = "MST edges: " + "  ".join(f"{u}–{v}" for u,v,_ in mst_edges)
         elif current is None:
-            title    = f"{algo_name}  — initialising…"
+            title = f"{algo_name}  — initialising…"
             subtitle = ("Starting from node 0" if "Prim" in algo_name
                         else "Edges sorted by weight, processing in order…")
         else:
-            u, v, w     = current
+            u, v, w = current
             cost_so_far = sum(e[2] for e in mst)
-            step_num    = i
+            step_num = i
             total_steps = n_steps - 2
             if "Prim" in algo_name:
-                title   = f"Add edge  {u} – {v}   (weight = {w})"
+                title = f"Add edge  {u} – {v}   (weight = {w})"
                 subtitle = (f"Step {step_num} / {total_steps}  ·  "
                             f"MST cost so far: {cost_so_far}")
             else:
                 action = step.get("action", "added")
                 symbol = "✓ Accept" if action == "added" else "✗ Reject"
                 reason = "no cycle formed" if action == "added" else "would form a cycle"
-                title   = f"{symbol}  edge {u} – {v}   (weight = {w})   —   {reason}"
+                title = f"{symbol}  edge {u} – {v}   (weight = {w})   —   {reason}"
                 subtitle = (f"Step {step_num} / {total_steps}  ·  "
                             f"MST cost so far: {cost_so_far}")
 
         draw_state(ax, G, pos, edges_list,
-                   mst_set=mst, rejected_set=rej,
-                   visited=visited,
-                   current=current if not is_final else None,
-                   title=title, subtitle=subtitle,
-                   node_size=520, title_fs=12, sub_fs=8.5)
+                   mst_set = mst, rejected_set = rej,
+                   visited = visited,
+                   current = current if not is_final else None,
+                   title = title, subtitle = subtitle,
+                   node_size = 520, title_fs = 12, sub_fs = 8.5)
 
-        ax.legend(handles=legend_items, loc="lower right",
-                  fontsize=7.5, framealpha=0.7,
-                  facecolor=C["panel"], labelcolor=C["text"],
-                  edgecolor="#2E3550")
+        ax.legend(handles = legend_items, loc = "lower right",
+                  fontsize = 7.5, framealpha = 0.7,
+                  facecolor = C["panel"], labelcolor = C["text"],
+                  edgecolor = "#2E3550")
 
     anim = animation.FuncAnimation(
         fig, draw_frame,
-        frames=n_steps,
-        interval=ANIM_INTERVAL,
-        repeat=ANIM_REPEAT,
+        frames = n_steps,
+        interval = ANIM_INTERVAL,
+        repeat = ANIM_REPEAT,
     )
     return fig, anim
 
@@ -330,23 +330,23 @@ def make_animation(G, pos, edges_list, steps, algo_name,
 
 def main():
     plt.rcParams.update({
-        "figure.dpi"         : DPI,
-        "savefig.dpi"        : DPI * 2,
-        "font.size"          : 9,
-        "axes.titlesize"     : 12,
-        "axes.labelsize"     : 9,
-        "legend.fontsize"    : 8,
-        "figure.facecolor"   : C["bg"],
-        "text.color"         : C["text"],
-        "figure.constrained_layout.use"    : True,
+        "figure.dpi" : DPI,
+        "savefig.dpi" : DPI * 2,
+        "font.size" : 9,
+        "axes.titlesize" : 12,
+        "axes.labelsize" : 9,
+        "legend.fontsize" : 8,
+        "figure.facecolor" : C["bg"],
+        "text.color" : C["text"],
+        "figure.constrained_layout.use" : True,
         "figure.constrained_layout.h_pad" : 0.15,
         "figure.constrained_layout.w_pad" : 0.15,
     })
 
-    n     = N_NODES
+    n = N_NODES
     edges = generate_edges(n)
-    adj   = build_adj(edges, n)
-    pos   = get_positions(n)
+    adj = build_adj(edges, n)
+    pos = get_positions(n)
 
     G = nx.Graph()
     G.add_nodes_from(range(n))
